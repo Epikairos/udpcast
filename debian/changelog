@@ -1,24 +1,55 @@
-udpcast (20120424) stable; urgency=low
+udpcast (20120424-2) unstable; urgency=low
 
-  * In receiver, return correct status if pipe fails
-  * By default, use nosync, even on device files
+  * Make the build reproducible by using SOURCE_DATE_EPOCH instead of the
+    current local time when creating the man pages, closes: #835145.  Thanks
+    to Chris Lamb <lamby@debian.org> for the patch.
+  * Don’t throw out the arguments to a --pipe command after it was first run,
+    closes: #763674.  Thanks to Steffen Kaiser <skreportbug@mail.inf.h-brs.de>
+    for the patch.
+  * Use https:// URLs in the Vcs-* fields in debian/control.
+  * Specify the type of BSD licence more precisely in debian/copyright.
+  * Bump Standards-Version to 3.9.8 (no changes needed).
 
- -- Alain Knaff <alain@knaff.lu>  Tue, 24 Apr 2012 21:16:41 +0200
-udpcast (20110710)stable; urgency=low
+ -- Michael Schutte <michi@debian.org>  Fri, 18 Nov 2016 14:41:21 +0100
 
-  * fixed some -Wextra compilation warnings
-  * new --no-progress flag to suppress progress display
-  * print most debug messages to log, if available
-  * properly handle Control-C signal
-  * --receive-timeout parameter for receiver timeout during transmission
-  * "real" daemon mode
+udpcast (20120424-1) unstable; urgency=low
 
- -- Alain Knaff <alain@knaff.lu>  Sun, 10 Jul 2011 08:45:57 +0200
-udpcast (20100501)unstable; urgency=low
+  * New upstream version.
+  * Update years and Format: URL in debian/copyright.
+  * Build-depend on and use dh-autoreconf to generate new versions of outdated
+    autotools files.
+  * Increase debian/compat to 9 and adjust the build-dependency on debhelper
+    accordingly.
+  * Bump Standards-Version to 3.9.4 (no changes needed).
+  * Use a host part of anonscm.debian.org instead of git.debian.org in the
+    debian/control VCS pointers.
+  * Rename Debian patches to *.diff.
+  * New patch missing_fd_set.diff: #include <sys/select.h> in console.h so the
+    definition of the fd_set data type is available, closes: #701436.  Thanks
+    to Daniel T Chen for the patch.
 
-  * Merged Michael's changes
- -- Alain Knaff <alain@knaff.lu>  Sat,  1 May 2010 17:53:19 +0200
-udpcast (20100417) unstable; urgency=low
+ -- Michael Schutte <michi@debian.org>  Fri, 10 May 2013 15:23:55 +0200
+
+udpcast (20100130-3) unstable; urgency=low
+
+  * Update maintainer e-mail address to michi@debian.org.
+  * Bump Standards-Version to 3.9.2 (no changes needed).
+  * Format debian/copyright header according to DEP-5.
+  * New patch manpage_fixes: Remove some spelling errors kindly pointed out by
+    lintian.
+
+ -- Michael Schutte <michi@debian.org>  Sat, 23 Jul 2011 12:26:40 +0200
+
+udpcast (20100130-2) unstable; urgency=low
+
+  * Ship examples/ to demonstrate the implementation of a rate governor.
+  * New patch nostrip: Handle the DEB_BUILD_OPTIONS value by the same
+    name, closes: #438231.
+  * Remove cmd.html.man in debian/rules clean.
+
+ -- Michael Schutte <michi@uiae.at>  Mon, 03 May 2010 19:11:48 +0200
+
+udpcast (20100130-1) unstable; urgency=low
 
   * Adopt this package, closes: #575167.
   * New upstream release, closes: #375682.
@@ -42,75 +73,95 @@ udpcast (20100417) unstable; urgency=low
     years
 
  -- Michael Schutte <michi@uiae.at>  Sat, 17 Apr 2010 14:03:19 +0200
-udpcast (20100130) stable; urgency=low
 
-  * In busybox, call the executables udp-receiver and udp-sender, the same
-  as outside of busybox
+udpcast (20040531-3) unstable; urgency=low
 
- -- Alain Knaff <alain@knaff.lu>  Sat, 30 Jan 2010 17:40:12 +0100
-udpcast (20091230)stable; urgency=low
+  * fixed lintian's copyright-lists-upstream-authors-with-dh_make-boilerplate
+  * orphaning package, since upstream has been producing packages since
+    2007 and I have neither been using udpcast nor maintaining it.
+  * therefore setting maintainer to Debian QA
 
-  * new "--ignore-lost-data" mode
-  * Lift limit in number of supported network interfaces
+ -- Tomas Pospisek <tpo_deb@sourcepole.ch>  Tue, 23 Mar 2010 23:09:30 +0100
 
- -- Alain Knaff <alain@knaff.lu>  Wed, 30 Dec 2009 18:54:33 +0100
-udpcast (20091031)stable; urgency=low
+udpcast (20040531-2) unstable; urgency=low
 
-  * Support for start-timeout also on sender
+  * fixed lintian's copyright-lists-upstream-authors-with-dh_make-boilerplate
+  * NOT RELEASED
 
- -- Alain Knaff <alain@knaff.lu>  Sat, 31 Oct 2009 15:37:55 +0100
-udpcast (20090920)stable; urgency=low
+ -- Tomas Pospisek <tpo_deb@sourcepole.ch>  Mon, 06 Sep 2004 16:58:38 +0200
 
-  * Fixed slice management bug introduced with streaming
+udpcast (20040531-1) unstable; urgency=low
 
- -- Alain Knaff <alain@knaff.lu>  Sun, 20 Sep 2009 09:57:38 +0200
-udpcast (20090912)stable; urgency=low
+  * new upstream
 
-  * Restored block alignment enforcement (needed when reading data from a pipe)
-  * Fixed division-by-zero error on zero-sized transmissions
-  * only make data blocks as big as needed
+ -- Tomas Pospisek <tpo_deb@sourcepole.ch>  Wed, 02 Jun 2004 10:30:42 +0200
 
- -- Alain Knaff <alain@knaff.lu>  Sat, 12 Sep 2009 10:34:49 +0200
-udpcast (20090830) stable; urgency=low
+udpcast (20030831-1) unstable; urgency=low
 
-  * "Streaming" mode
-  * On receiver, make failure to send hello packet not fatal
-  * More efficient transmission on small files
-  * Allow pointopoint mode to be "used" (ignored) together with
-  async, as long as a dataMcastAddress is supplied
+  * new upstream                                            closes: #221526
 
- -- Alain Knaff <alain@knaff.lu>  Tue,  1 Sep 2009 20:23:24 +0200
-udpcast (20081213) stable; urgency=low
+ -- Tomas Pospisek <tpo_deb@sourcepole.ch>  Sat, 22 Nov 2003 00:17:00 +0100
 
-  * Fixed compilation on pre-historic compilers
+udpcast (20030706-1) unstable; urgency=low
 
- -- Alain Knaff <alain@knaff.lu>  Sat, 13 Dec 2008 09:48:01 +0100
-udpcast (20081130) stable; urgency=low
+  * new alpha upstream:                                     closes: #203815
+    * new features: --retriesUntilDrop, --nokbd, --exitWait
+  * Debian:
+    * closed in unreleased version (20030601-1):
+      closes: #187622, closes: #187619, closes: #187626
 
-  * Fixed a couple of compilation warnings
+ -- Tomas Pospisek <tpo_deb@sourcepole.ch>  Thu, 05 Dec 2002 10:34:37 +0100
 
- -- Alain Knaff <alain@knaff.lu>  Sun, 30 Nov 2008 17:14:56 +0100
-udpcast (20081116) stable; urgency=low
+udpcast (20030601-1) unstable; urgency=low
 
-  * Settable statistics printout delay
-  * Print uncompressed size only when it makes sense (pipe used, and
-  seekable output)
+  * new alpha upstream
+    * unattended mode
+    * max clients = 1024
+    * (both patches by Gary Skouson and Brian Finley)       closes: #187622
+    * can be compiled into busybox (not used in the Debian package)
+    * robuster against bad packets
+    * bugfixes                                              closes: #187619
+    * more logging                                          closes: #187626
+  * Debian:
+    * now assembler code should really be active on i386 platforms
 
- -- Alain Knaff <alain@knaff.lu>  Sun, 16 Nov 2008 17:20:56 +0100
-udpcast (20080914) stable; urgency=low
+ -- Tomas Pospisek <tpo_deb@sourcepole.ch>  Thu, 05 Dec 2002 10:34:37 +0100
 
-  * Added distclean target to make Debian build easier
-  * Removed obsolete m486 flag
-  * Fixed parameter types for getsockopt
-  * If there are no participants after autostart delay, do not
-  transmit but exit right away
-  * Added a lot of short opts (for systems without getopt_long)
-  * pluggable rate governor
-  * Mingw fixes (socket closing)
+udpcast (20011231-6) unstable; urgency=low
 
- -- Alain Knaff <alain@knaff.lu>  Sat, 20 Sep 2008 11:54:41 +0200
-udpcast (20071228) stable; urgency=low
+  * changed path of udp-[sender|receiver] to /usr/bin       closes: #172676
 
-  * first release of debian package
+ -- Tomas Pospisek <tpo_deb@sourcepole.ch>  Thu, 05 Dec 2002 10:34:37 +0100
 
- -- Alain Knaff <alain@knaff.lu>  Thu, 26 Dec 2007 12:23:37 +0100
+udpcast (20011231-5) unstable; urgency=low
+
+  * fixed typo in description
+  * enablying assembler code on i386 only                   closes: #172039
+
+ -- Tomas Pospisek <tpo_deb@sourcepole.ch>  Thu, 05 Dec 2002 10:34:37 +0100
+
+udpcast (20011231-4) unstable; urgency=low
+
+  * tar wasn't included in changes -> retry upload
+
+ -- Tomas Pospisek <tpo_deb@sourcepole.ch>  Thu, 05 Dec 2002 10:34:37 +0100
+
+udpcast (20011231-3) unstable; urgency=low
+
+  * removed usr/bin from dirs
+  * signed with my debian key instead of some other -> retry upload
+
+ -- Tomas Pospisek <tpo_deb@sourcepole.ch>  Thu, 05 Dec 2002 09:45:42 +0100
+
+udpcast (20011231-2) unstable; urgency=low
+
+  * removed cruft from first upload :-/
+
+ -- Tomas Pospisek <tpo_deb@sourcepole.ch>  Wed, 04 Dec 2002 18:40:05 +0100
+
+udpcast (20011231-1) unstable; urgency=low
+
+  * Initial Release.
+
+ -- Tomas Pospisek <tpo_deb@sourcepole.ch>  Wed,  4 Dec 2002 16:00:21 +0100
+

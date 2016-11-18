@@ -122,7 +122,7 @@ if($release eq "") {
 	$release = "current";
 }
 if($date eq "") {
-	my @lt = localtime(time);
+	my @lt = gmtime($ENV{SOURCE_DATE_EPOCH} || time);
 	$date = sprintf("%s %d, %d", $mons[$lt[4]], $lt[3], 1900+$lt[5]);
 }
 

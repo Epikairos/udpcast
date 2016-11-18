@@ -54,8 +54,12 @@ int openPipe(struct disk_config *config, int in, int *pidp)
 	/* pipe */
 	char *arg[256];
 	int filedes[2];
+	char *save = strdup(config->pipeName);
 
-	udpc_parseCommand(config->pipeName, arg);
+	if(!save)
+		udpc_fatal(-1, "Out of memory!");
+
+	udpc_parseCommand(save, arg);
 
 	if(pipe(filedes) < 0) {
 	    perror("pipe");
@@ -68,6 +72,7 @@ int openPipe(struct disk_config *config, int in, int *pidp)
 	*pidp=open2(in, filedes[1], arg, filedes[0]);
 	close(filedes[1]);
 	in = filedes[0];
+	free(save);
     }
     return in;
 }

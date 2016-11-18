@@ -1,10 +1,10 @@
-Format-Specification: http://svn.debian.org/wsvn/dep/web/deps/dep5.mdwn?op=file&rev=135
-Name: udpcast
-Maintainer: Alain Knaff <alain@knaff.lu>
+Format: http://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: udpcast
+Upstream-Contact: Alain Knaff <alain@knaff.lu>
 Source: http://udpcast.linux.lu/
 
 Files: *
-Copyright: © 2001–2012 Alain Knaff <alain@knaff.lu>
+Copyright: 2001-2012, Alain Knaff <alain@knaff.lu>
 License: GPL-2
  This program is free software; you can redistribute it and/or modify it
  under the terms of the GNU General Public License, version two, as
@@ -14,13 +14,13 @@ License: GPL-2
  version 2 can be found in the file “/usr/share/common-licenses/GPL-2”.
 
 Files: fec.c
-Copyright: © 1997–1998 Luigi Rizzo <luigi@iet.unipi.it>
-           © 2001 Alain Knaff <alain@knaff.lu>
+Copyright: 1997-1998, Luigi Rizzo <luigi@iet.unipi.it>
+           2001, Alain Knaff <alain@knaff.lu>
            Portions derived from August 1995 code by:
            Phil Karn <karn@ka9q.ampr.org>
            Robert Morelos-Zaragoza <robert@spectra.eng.hawaii.edu>
            Hari Thirumoorthy <harit@spectra.eng.hawaii.edu>
-License: BSD
+License: BSD-2-clause
  Redistribution and use in source and binary forms, with or without
  modification, are permitted provided that the following conditions are
  met:
@@ -44,9 +44,8 @@ License: BSD
  POSSIBILITY OF SUCH DAMAGE.
 
 Files: debian/*
-Copyright: © 2001–2010 Tomas Pospisek <tpo_deb@sourcepole.ch>
-           © 2010 Michael Schutte <michi@uiae.at>
-           © 2011-2012 Alain Knaff <alain@knaff.lu>
+Copyright: 2001-2010, Tomas Pospisek <tpo_deb@sourcepole.ch>
+           2010-2013, Michael Schutte <michi@debian.org>
 License: GPL-2+
  This program is free software; you can redistribute it and/or modify it
  under the terms of the GNU General Public License as published by the
