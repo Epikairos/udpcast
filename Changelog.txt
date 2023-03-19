@@ -1,3 +1,8 @@
+v20230319
+	* Fixed sign issue in rate-limit.c
+v20211207
+	* Fixed lots of compiler warnings
+  	* Make sure rate limiting works with high rates
 v20200328
 	* Return a non-zero exit status if timeout expires at start
 	* Fix compiler warnings and various typoes

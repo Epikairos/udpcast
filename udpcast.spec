@@ -5,7 +5,7 @@
 
 Name:           udpcast
 Summary:        UDP broadcast file distribution and installation
-Version:        20211207
+Version:        20230319
 Release:        1
 License:        GPLv2+ and BSD
 Group:          Applications/System
@@ -57,6 +57,8 @@ make install
 
 
 %changelog
+* Sun Mar 19 2023 Alain Knaff <alain@knaff.lu>
+- Fixed sign issue in rate-limit.c
 * Sun Apr 05 2020 Alain Knaff <alain@knaff.lu>
 - Fix issues in assembly in fec.c
 - Return a non-zero exit status if timeout expires at start

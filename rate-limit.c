@@ -131,7 +131,8 @@ static void doRateLimit(void *data, int fd, in_addr_t ip, unsigned long size) {
 	rateLimit->date += bits * MILLION / rateLimit->bitrate;
 	rateLimit->realDate = now;
 	sleepTime = rateLimit->queueSize * 8 * MILLION / rateLimit->bitrate;
-	if(sleepTime > 40000 || rateLimit->queueSize >= 100000) {
+	if(sleepTime > 40000 ||
+	   (rateLimit->queueSize >= 100000 && sleepTime >= 20000 )) {
 	    sleepTime -= 10000;
 	    sleepTime -= sleepTime % 10000;
 	    usleep((useconds_t)sleepTime);

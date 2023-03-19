@@ -1,3 +1,8 @@
+udpcast (20230319) stable; urgency=low
+
+  * Fixed sign issue in rate-limit.c
+
+ -- Alain Knaff <alain@knaff.lu>  Sun, 19 Mar 2023 23:33:41 +0100
 udpcast (20211207) stable; urgency=low
 
   * Fixed lots of compiler warnings
