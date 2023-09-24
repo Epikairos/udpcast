@@ -16,7 +16,6 @@
 #endif
 
 
-#include <sys/time.h>
 #include <unistd.h>
 #include "log.h"
 #include "statistics.h"

@@ -92,15 +92,22 @@ packets. Should theoretically allow to use UDPCast beyond the local
 network, but not tested for lack of a multicast router.</dd>
 
 <dt>--mcast-rdv-address <i>address</i></dt>
-<dd><p>Uses a non-standard multicast address for the control
-(rendez-vous) connection. This address is used by the sender and
-receivers to "find" each other. This is <b>not</b> the address that is
-used to transfer the actual data.</p>
+<dd><p>Uses a non-standard address for the control (rendez-vous)
+connection. This address is used by the sender and receivers to "find"
+each other. This is <b>not</b> the address that is used to transfer
+the actual data. This setting may be used if multicast beyond the
+local network is desired.</p>
+
+<p>On the receiver, the unicast address of the sender may be
+specified. In that case, the sender needs to be started before the
+receivers, and without specifying an <tt>mcast-rdv-address</tt>.</p>
+
+<p>Specifying a unicast address on the <em>sender</em> would usually not make
+much sense, as this would cause the sender to contact a single
+receiver at that address.</p>
 
 <p>By default <tt>mcast-rdv-address</tt> is the Ethernet broadcast address
-if <tt>ttl</tt> is 1, and <tt>224.0.0.1</tt> otherwise. This setting
-should not be used except in very special situations, such as when
-<tt>224.0.0.1</tt> cannot be used for policy reasons.</p></dd>
+if <tt>ttl</tt> is 1, and <tt>224.0.0.1</tt> otherwise.</p></dd>
 
 </dl>
 
@@ -111,8 +118,8 @@ should not be used except in very special situations, such as when
 <dt>--mcast-data-address <i>address</i></dt>
 <dd>Uses the given address for multicasting the data. If not
 specified, the program will automatically derive a multicast address
-from its own IP (by keeping the last 27 bits of the IP and then
-prepending 232).</dd>
+from its own IP (by keeping the last 17 bits of the IP and then
+prepending 233.254).</dd>
 
 <dt>--pointopoint</dt>
 <dd>Point-to-point mode. Only a single receiver is allowed, but the

@@ -293,7 +293,8 @@ int udpc_openMainSenderSock(struct net_config *net_config,
     return makeSocket(ADDR_TYPE_UCAST,
 		      net_config->net_if,
 		      NULL,
-		      SENDER_PORT(net_config->portBase));
+		      SENDER_PORT(net_config->portBase),
+		      NULL);
 }
 
 int startSender(struct disk_config *disk_config,
@@ -334,7 +335,8 @@ int startSender(struct disk_config *disk_config,
     fd = makeSocket(ADDR_TYPE_BCAST,
 		    net_config->net_if,
 		    NULL,
-		    SENDER_PORT(net_config->portBase));
+		    SENDER_PORT(net_config->portBase),
+		    NULL);
     if(fd >= 0)
 	sock[nr++] = fd;
 
@@ -362,7 +364,8 @@ int startSender(struct disk_config *disk_config,
 	    sock[nr++] = makeSocket(ADDR_TYPE_MCAST,
 				    net_config->net_if,
 				    &net_config->controlMcastAddr,
-				    SENDER_PORT(net_config->portBase));
+				    SENDER_PORT(net_config->portBase),
+				    NULL);
 	}
     }
 
@@ -482,9 +485,11 @@ static int doTransfer(int sock,
 		net_config->rcvbuf = pRcvBuf;
 	}
 
-    if(isMcastAddress(&net_config->dataMcastAddr))
+    if(isMcastAddress(&net_config->dataMcastAddr)) {
 	setMcastDestination(sock, net_config->net_if, 
 			    &net_config->dataMcastAddr);
+	setTtl(sock, net_config->ttl);
+    }
 
     udpc_flprintf("Starting transfer: %08x\n", net_config->capabilities);
 #ifdef USE_SYSLOG

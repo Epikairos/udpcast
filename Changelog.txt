@@ -1,3 +1,10 @@
+v20230924
+	* Also apply --ttl option if Rendez-vous address is unicast (because
+	data address may still be multicast)
+	* By default do not use SSM multicast address
+	* Add support for SSM multicast (if address explicitly picked by user as
+	data multicast address)
+	* Do not mention --fec in usage if not compiled in
 v20230319
 	* Fixed sign issue in rate-limit.c
 v20211207

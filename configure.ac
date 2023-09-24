@@ -1,7 +1,8 @@
 dnl Process this file with autoconf to produce a configure script.
-AC_INIT(socklib.c)
+AC_INIT
+AC_CONFIG_SRCDIR([socklib.c])
 
-AC_CONFIG_HEADER(config.h)
+AC_CONFIG_HEADERS([config.h])
 
 : ${CFLAGS=-O3 -Wall -DBB_FEATURE_UDPCAST_FEC -DUSE_SYSLOG -DUSE_ASSEMBLER}
 : ${LDFLAGS=-s}
@@ -13,7 +14,7 @@ AC_PROG_GCC_TRADITIONAL
 AC_PROG_INSTALL
 
 dnl Check for Systems
-AC_CANONICAL_SYSTEM
+AC_CANONICAL_TARGET
 
 AC_C_CONST
 AC_C_INLINE
@@ -26,7 +27,6 @@ AC_CHECK_LIB(dl, dlsym)
 
 
 dnl Checks for header files.
-AC_HEADER_STDC
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(fcntl.h limits.h sys/ioctl.h sys/time.h arpa/inet.h netdb.h \
 sys/select.h sys/sockio.h sys/socket.h sys/param.h memory.h malloc.h signal.h \
@@ -58,7 +58,6 @@ AC_TYPE_UINT32_T
 AC_TYPE_SSIZE_T
 AC_TYPE_SIZE_T
 AC_TYPE_OFF_T
-AC_TYPE_SIGNAL
 AC_TYPE_UID_T
 
 AC_CHECK_TYPES(caddr_t)
@@ -74,12 +73,10 @@ dnl Checks for typedefs, structures, and compiler characteristics.
 AC_C_CONST
 AC_C_INLINE
 AC_TYPE_SIZE_T
-AC_HEADER_TIME
 AC_STRUCT_TM
 
 
 dnl Checks for library functions.
-AC_TYPE_SIGNAL
 AC_CHECK_FUNCS(atexit on_exit tcsetattr lseek64 snprintf inet_pton inet_aton getopt_long dlsym strtoull)
 
 [
@@ -184,4 +181,5 @@ AC_SUBST(HOST_ID)
 AC_SUBST(CFLAGS)
 AC_SUBST(CPPFLAGS)
 AC_SUBST(LDFLAGS)
-AC_OUTPUT(Makefile)
+AC_CONFIG_FILES([Makefile])
+AC_OUTPUT

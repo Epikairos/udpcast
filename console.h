@@ -10,6 +10,11 @@
 #include <sys/select.h>
 #endif
 
+#if HAVE_SYS_TIME_H
+#include <sys/time.h>
+#endif
+
+
 #ifdef __MINGW32__
 #include <winsock2.h>
 #include <winbase.h>

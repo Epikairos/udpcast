@@ -25,11 +25,11 @@ uint32_t addParticipant(participantsDb_t,
 			int pointopoint);
 
 int isParticipantValid(struct participantsDb *db, uint32_t i) {
-    return db->clientTable[i].used;
+    return i != UINT32_MAX && db->clientTable[i].used;
 }
 
 int removeParticipant(struct participantsDb *db, uint32_t i) {
-    if(db->clientTable[i].used) {
+    if(isParticipantValid(db,i)) {
 	char ipBuffer[16];	
 	flprintf("Disconnecting #%d (%s)\n", i, 
 		 getIpString(&db->clientTable[i].addr, ipBuffer));

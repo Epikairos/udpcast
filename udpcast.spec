@@ -5,7 +5,7 @@
 
 Name:           udpcast
 Summary:        UDP broadcast file distribution and installation
-Version:        20230319
+Version:        20230924
 Release:        1
 License:        GPLv2+ and BSD
 Group:          Applications/System
@@ -57,6 +57,13 @@ make install
 
 
 %changelog
+* Sun Sep 24 2023 Alain Knaff <alain@knaff.lu>
+- Also apply --ttl option if Rendez-vous address is unicast (because
+data address may still be multicast)
+- By default do not use SSM multicast address
+- Add support for SSM multicast (if address explicitly picked by user as
+data multicast address)
+- Do not mention --fec in usage if not compiled in
 * Sun Mar 19 2023 Alain Knaff <alain@knaff.lu>
 - Fixed sign issue in rate-limit.c
 * Sun Apr 05 2020 Alain Knaff <alain@knaff.lu>

@@ -19,7 +19,9 @@
 #endif
 
 #include "socklib.h"
+#ifdef HAVE_SYS_TIME_H
 #include <sys/time.h>
+#endif
 #include <stdio.h>
 
 #define BITS_PER_INT (sizeof(int) * 8)

@@ -135,10 +135,12 @@ int startReceiver(int doWarn,
 
     client_config.S_UCAST = makeSocket(ADDR_TYPE_UCAST,
 				       net_config->net_if,
-				       0, RECEIVER_PORT(net_config->portBase));
+				       0, RECEIVER_PORT(net_config->portBase),
+				       NULL);
     client_config.S_BCAST = makeSocket(ADDR_TYPE_BCAST,
 				       net_config->net_if,
-				       0, RECEIVER_PORT(net_config->portBase));
+				       0, RECEIVER_PORT(net_config->portBase),
+				       NULL);
 
     if(net_config->ttl == 1 && net_config->mcastRdv == NULL) {
 	getBroadCastAddress(net_config->net_if,
@@ -158,7 +160,8 @@ int startReceiver(int doWarn,
 		makeSocket(ADDR_TYPE_MCAST,
 			   net_config->net_if,
 			   &net_config->controlMcastAddr,
-			   RECEIVER_PORT(net_config->portBase));
+			   RECEIVER_PORT(net_config->portBase),
+			   NULL);
 	    // TODO: subscribe address as receiver to!
 	}
     }
@@ -273,7 +276,8 @@ int startReceiver(int doWarn,
 	client_config.S_MCAST_DATA = 
 	  makeSocket(ADDR_TYPE_MCAST, net_config->net_if, 
 		     &net_config->dataMcastAddr, 
-		     RECEIVER_PORT(net_config->portBase));
+		     RECEIVER_PORT(net_config->portBase),
+		     &client_config.serverAddr.sin_addr);
     }
 
 

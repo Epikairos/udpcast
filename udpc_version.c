@@ -1,3 +1,3 @@
 #include "udpc_version.h"
 
-const char *version="20230319";
+const char *version="20230924";

@@ -61,8 +61,7 @@
 #define DDB(x) x
 #define	DEBUG	0	/* minimal debugging */
 
-#include <sys/time.h>
-#define DIFF_T(a,b) \
+#define DIFF_T(a,b)							\
 	(1+ 1000000*(a.tv_sec - b.tv_sec) + (a.tv_usec - b.tv_usec) )
 
 #define TICK(t) \

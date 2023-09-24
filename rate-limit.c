@@ -12,7 +12,6 @@
 #include <stdint.h>
 #endif
 #include <sys/types.h>
-#include <sys/time.h>
 #include <unistd.h>
 #include "socklib.h"
 #include "rate-limit.h"

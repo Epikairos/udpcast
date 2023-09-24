@@ -2,7 +2,6 @@
 
 #include <sys/types.h>
 #include <unistd.h>
-#include <sys/time.h>
 #include <string.h>
 #include <stdlib.h>
 #include <errno.h>
@@ -255,7 +254,8 @@ int getBroadCastAddress(net_if_t *net_if, struct sockaddr_in *addr,
     return r;
 }
 
-static int mcastListen(int sock, net_if_t *net_if, struct sockaddr_in *addr);
+static int mcastListen(int sock, net_if_t *net_if, struct sockaddr_in *addr,
+		       struct in_addr *src);
 
 static int safe_inet_aton(const char *address, struct in_addr *ip) {
     if(!INET_ATON(address, ip))
@@ -402,16 +402,30 @@ struct in_addr getSinAddr(struct sockaddr_in *addr) {
 */
 
 /**
- * Set socket to listen on given multicast address Not 100% clean, it
- * would be preferable to make a new socket, and not only subscribe it
- * to the multicast address but also _bind_ to it. Indeed, subscribing
- * alone is not enough, as we may get traffic destined to multicast
- * address subscribed to by other apps on the machine. However, for
- * the moment, we skip this concern, as udpcast's main usage is
- * software installation, and in that case it runs on an otherwise
- * quiet system.
+ * Set socket to listen on given multicast address. Should be invoked only
+ * on a socket also bound to the multicast address, in order not to accidentally
+ * get traffic sent to another multicast address with same port.
+ * For SSM networks (232.0.0.0/8), pass source of server as well, if available.
  */
-static int mcastListen(int sock, net_if_t *net_if, struct sockaddr_in *addr) {
+static int mcastListen(int sock, net_if_t *net_if, struct sockaddr_in *addr,
+		       struct in_addr *src) {
+#ifdef IP_ADD_SOURCE_MEMBERSHIP
+    if((addr->sin_addr.s_addr & htonl(0xff000000)) == htonl(0xe8000000) &&
+       src != NULL) {
+	int r;
+	struct ip_mreq_source ms;
+	ms.imr_multiaddr = addr->sin_addr;
+	ms.imr_interface = net_if->addr;
+	ms.imr_sourceaddr = *src;
+	r=setsockopt(sock, SOL_IP, IP_ADD_SOURCE_MEMBERSHIP,
+			  (char*)&ms, sizeof(ms));
+	if(r < 0) {
+	    perror("Subscribe to multicast group");
+	    exit(1);
+	}
+	return 0;
+    }
+#endif
     return mcastOp(sock, net_if, getSinAddr(addr), IP_ADD_MEMBERSHIP,
 		   "Subscribe to multicast group");
 }
@@ -419,6 +433,7 @@ static int mcastListen(int sock, net_if_t *net_if, struct sockaddr_in *addr) {
 
 int setMcastDestination(int sock, net_if_t *net_if, struct sockaddr_in *addr) {
 #ifdef WINDOWS
+    /* IP_MULTICAST_IF not correctly supported on Cygwin */
     int r;
     struct sockaddr_in interface_addr;
     struct in_addr if_addr;
@@ -430,7 +445,6 @@ int setMcastDestination(int sock, net_if_t *net_if, struct sockaddr_in *addr) {
 	fatal(1, "Set multicast send interface");
     return 0;
 #else
-    /* IP_MULTICAST_IF not correctly supported on Cygwin */
     return mcastOp(sock, net_if, getSinAddr(addr), IP_MULTICAST_IF,
 		   "Set multicast send interface");
 #endif
@@ -899,7 +913,8 @@ net_if_t *getNetIf(const char *wanted) {
 int makeSocket(addr_type_t addr_type,
 	       net_if_t *net_if,
 	       struct sockaddr_in *tmpl,
-	       in_port_t port) {
+	       in_port_t port,
+	       struct in_addr *src) {
     int ret, s;
     struct sockaddr_in myaddr;
     in_addr_t ip=0;
@@ -909,7 +924,7 @@ int makeSocket(addr_type_t addr_type,
     /* Very ugly hack, but hey!, this is for Windows */
 
     if(addr_type == ADDR_TYPE_MCAST) {
-	mcastListen(lastSocket, net_if, tmpl);
+	mcastListen(lastSocket, net_if, tmpl, src);
 	return -1;
     } else if(addr_type != ADDR_TYPE_UCAST)
 	return -1;
@@ -944,7 +959,7 @@ int makeSocket(addr_type_t addr_type,
     }
 
     if(addr_type == ADDR_TYPE_MCAST)
-	mcastListen(s, net_if, &myaddr);
+	mcastListen(s, net_if, &myaddr, src);
 #ifdef WINDOWS
     lastSocket=s;
 #endif
@@ -1004,8 +1019,9 @@ void copyIpFrom(struct sockaddr_in *dst, struct sockaddr_in *src) {
 
 void getDefaultMcastAddress(net_if_t *net_if, struct sockaddr_in *mcast) {
     getMyAddress(net_if, mcast);
-    mcast->sin_addr.s_addr &= htonl(0x07ffffff);
-    mcast->sin_addr.s_addr |= htonl(0xe8000000);
+    mcast->sin_addr.s_addr &= htonl(0x0001ffff);
+    mcast->sin_addr.s_addr |= htonl(0xe9fe0000);
+    
 }
 
 

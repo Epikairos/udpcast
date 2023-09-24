@@ -1,6 +1,5 @@
 #include <sys/types.h>
 #include <assert.h>
-#include <sys/time.h>
 #include <unistd.h>
 #include <errno.h>
 
