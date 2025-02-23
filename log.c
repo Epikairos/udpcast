@@ -1,3 +1,4 @@
+#include "config.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <unistd.h>
@@ -39,7 +40,7 @@ static int vlogprintf(FILE *logfile, const char *fmt, va_list ap) {
 	if(newlineSeen) {
 	    gettimeofday(&tv, NULL);
 	    strftime(buf, sizeof(buf), "%H:%M:%S", localtime(&tv.tv_sec));
-	    fprintf(logfile, "%s.%06ld ", buf, tv.tv_usec);
+	    fprintf(logfile, "%s.%06ld ", buf, (long) tv.tv_usec);
 	}
 	newlineSeen = (strchr(fmt, '\n') != NULL);
 	r= vfprintf(logfile, fmt, ap);

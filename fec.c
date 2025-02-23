@@ -44,6 +44,7 @@
  */
 #define GF_BITS  8	/* code over GF(2**GF_BITS) - change to suit */
 
+#include "config.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -64,13 +65,13 @@
 #define DIFF_T(a,b)							\
 	(1+ 1000000*(a.tv_sec - b.tv_sec) + (a.tv_usec - b.tv_usec) )
 
-#define TICK(t) \
+#define TICK_(t) \
 	{struct timeval x ; \
 	gettimeofday(&x, NULL) ; \
 	t = x.tv_usec + 1000000* (x.tv_sec & 0xff ) ; \
 	}
-#define TOCK(t) \
-	{ u_long t1 ; TICK(t1) ; \
+#define TOCK_(t) \
+	{ u_long t1 ; TICK_(t1) ; \
 	  if (t1 < t) t = 256000000 + t1 - t ; \
 	  else t = t1 - t ; \
 	  if (t == 0) t = 1 ;}
@@ -79,8 +80,8 @@ u_long ticks[10];	/* vars for timekeeping */
 #else
 #define DEB(x)
 #define DDB(x)
-#define TICK(x)
-#define TOCK(x)
+#define TICK_(x)
+#define TOCK_(x)
 #endif /* TEST */
 
 /*
@@ -179,10 +180,10 @@ ATTRIBUTE((aligned (256)))
 
 #define gf_mul(x,y) gf_mul_table[(x<<8)+y]
 
-#define USE_GF_MULC register gf * __gf_mulc_
-#define GF_MULC0(c) __gf_mulc_ = &gf_mul_table[(c)<<8]
-#define GF_ADDMULC(dst, x) dst ^= __gf_mulc_[x]
-#define GF_MULC(dst, x) dst = __gf_mulc_[x]
+#define USE_GF_MULC register gf * x__gf_mulc_
+#define GF_MULC0(c) x__gf_mulc_ = &gf_mul_table[(c)<<8]
+#define GF_ADDMULC(dst, x) dst ^= x__gf_mulc_[x]
+#define GF_MULC(dst, x) dst = x__gf_mulc_[x]
 
 static void
 init_mul_table(void)
@@ -669,13 +670,13 @@ static int fec_initialized = 0 ;
 
 void fec_init(void)
 {
-    TICK(ticks[0]);
+    TICK_(ticks[0]);
     generate_gf();
-    TOCK(ticks[0]);
+    TOCK_(ticks[0]);
     DDB(fprintf(stderr, "generate_gf took %ldus\n", ticks[0]);)
-	TICK(ticks[0]);
+	TICK_(ticks[0]);
     init_mul_table();
-    TOCK(ticks[0]);
+    TOCK_(ticks[0]);
     DDB(fprintf(stderr, "init_mul_table took %ldus\n", ticks[0]);)
 	fec_initialized = 1 ;
 }

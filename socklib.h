@@ -1,11 +1,6 @@
 #ifndef SOCKLIB_H
 #define SOCKLIB_H
 
-#ifndef UDPCAST_CONFIG_H
-# define UDPCAST_CONFIG_H
-# include "config.h"
-#endif
-
 #include <sys/types.h>
 #include <string.h>
 

@@ -1,3 +1,5 @@
+#include "config.h"
+
 #include <assert.h>
 #include <sys/types.h>
 #include <unistd.h>
@@ -344,7 +346,7 @@ static struct slice *findSlice(struct clientState *clst, int sliceNo)
     }
     if(sliceNo <= clst->currentSliceNo) {
 	struct slice *slice = clst->currentSlice;
-	ptrdiff_t pos = slice - clst->slices;
+	intptr_t pos = slice - clst->slices;
 	assert(slice == NULL || slice->magic == SLICEMAGIC);
 	while(slice->sliceNo != sliceNo) {
 	    if(slice->state == SLICE_FREE)

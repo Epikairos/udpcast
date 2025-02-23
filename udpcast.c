@@ -1,3 +1,4 @@
+#include "config.h"
 #include "log.h"
 #include "udpcast.h"
 #include "udpc_process.h"

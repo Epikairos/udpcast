@@ -358,7 +358,8 @@ int setTtl(int sock, int ttl) {
 # define IP_MREQN ip_mreq
 #endif
 
-#define getSinAddr(addr) (((struct sockaddr_in *) addr)->sin_addr)
+#define getSockaddrIn(addr) ((struct sockaddr_in *)(void*)(addr))
+#define getSinAddr(addr) (getSockaddrIn(addr)->sin_addr)
 
 
 /**
@@ -569,7 +570,8 @@ int isFullDuplex(int s, const char *ifname) {
  */
 net_if_t *getNetIf(const char *wanted) {
 #ifndef __MINGW32__
-	struct ifreq *ifrp, *ifend, *chosen;
+	struct ifreq *ifrp, *chosen;
+	uintptr_t ifend;
 	struct ifconf ifc;
 	int s;
 	size_t wantedLen=0;
@@ -642,16 +644,10 @@ net_if_t *getNetIf(const char *wanted) {
 		break;
 	}
 
-	ifend = (struct ifreq *)((char *)ifc.ifc_buf + ifc.ifc_len);
+	ifend = ((uintptr_t)ifc.ifc_req) + (uintptr_t) ifc.ifc_len;
 	chosen=NULL;
 
-	for (ifrp = (struct ifreq *) ifc.ifc_buf ; ifrp < ifend;
-#ifdef IFREQ_SIZE
-	     ifrp = IFREQ_SIZE(*ifrp) + (char *)ifrp
-#else
-	     ifrp++
-#endif
-	     ) {
+	for (ifrp = ifc.ifc_req; (uintptr_t)ifrp < ifend; ifrp++) {
 	    in_addr_t iaddr = getSinAddr(&ifrp->ifr_addr).s_addr;
 	    int goodness;
 
@@ -724,13 +720,7 @@ net_if_t *getNetIf(const char *wanted) {
 	    fprintf(stderr, "No suitable network interface found\n");
 	    fprintf(stderr, "The following interfaces are available:\n");
 
-	    for (ifrp = (struct ifreq *) ifc.ifc_buf ; ifrp < ifend;
-#ifdef IFREQ_SIZE
-		 ifrp = IFREQ_SIZE(*ifrp) + (char *)ifrp
-#else
-		 ifrp++
-#endif
-		 ) {
+	    for (ifrp = ifc.ifc_req ; (uintptr_t)ifrp < ifend; ifrp++) {
 		char buffer[16];
 
 		if(ifrp->ifr_addr.sa_family != PF_INET)
@@ -738,7 +728,8 @@ net_if_t *getNetIf(const char *wanted) {
 
 		fprintf(stderr, "\t%s\t%s\n",
 			ifrp->ifr_name,
-			udpc_getIpString((struct sockaddr_in *)&ifrp->ifr_addr, buffer));
+			udpc_getIpString(getSockaddrIn(&ifrp->ifr_addr), buffer)
+			);
 	    }
 	    exit(1);
 	}

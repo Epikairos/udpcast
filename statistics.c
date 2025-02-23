@@ -1,7 +1,4 @@
-#ifndef UDPCAST_CONFIG_H
-# define UDPCAST_CONFIG_H
-# include "config.h"
-#endif
+#include "config.h"
 
 #if SIZEOF_OFF_T < 8
 # ifdef HAVE_LSEEK64
@@ -131,7 +128,7 @@ static void printFilePosition(int fd)
 #ifdef __MINGW32__
 	    fprintf(stderr, "%10lld", offset);
 #else
-	    fprintf(stderr, "%10d", offset);
+	    fprintf(stderr, "%jd", offset);
 #endif
 #endif
 #endif

@@ -1,7 +1,4 @@
-#ifndef UDPCAST_CONFIG_H
-# define UDPCAST_CONFIG_H
-# include "config.h"
-#endif
+#include "config.h"
 
 #include <assert.h>
 #include <errno.h>
@@ -35,7 +32,7 @@ static uint64_t parseSpeed(const char *speedString) {
     if (*speedString == '\0')
 	fatal(1, "Empty string specified for speed!\n");
     errno = 0;
-#ifdef HAVE_STRTOULL
+#ifndef HAVE_STRTOULL
     speed = strtoul(speedString, &eptr, 10);
     if(speed > ULONG_MAX / 2)
 	 fatal(1, "Speed out of range!\n"); 

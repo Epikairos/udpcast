@@ -1,11 +1,6 @@
 #ifndef UDPCAST_H
 #define UDPCAST_H
 
-#ifndef UDPCAST_CONFIG_H
-# define UDPCAST_CONFIG_H
-# include "config.h"
-#endif
-
 #ifdef __GNUC__
 #define UNUSED __attribute__((unused))
 #define ATTRIBUTE(x) __attribute__(x)

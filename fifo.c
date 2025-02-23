@@ -1,3 +1,7 @@
+#include "config.h"
+#ifdef HAVE_STDLIB_H
+#include <stdlib.h>
+#endif
 #include "libbb_udpcast.h"
 #include "fifo.h"
 

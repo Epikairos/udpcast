@@ -1,8 +1,3 @@
-#ifndef UDPCAST_CONFIG_H
-# define UDPCAST_CONFIG_H
-# include "config.h"
-#endif
-
 #ifdef HAVE_STDINT_H
 #include <stdint.h>
 #endif 

@@ -3,11 +3,6 @@
 #ifndef _LIBBB_UDPCAST_H
 #define _LIBBB_UDPCAST_H
 
-#ifndef UDPCAST_CONFIG_H
-# define UDPCAST_CONFIG_H
-# include "config.h"
-#endif
-
 #ifndef NO_BB
 #undef HAVE_STDINT_H
 #include "libbb.h"

@@ -4,6 +4,8 @@ AC_CONFIG_SRCDIR([socklib.c])
 
 AC_CONFIG_HEADERS([config.h])
 
+AC_USE_SYSTEM_EXTENSIONS
+
 : ${CFLAGS=-O3 -Wall -DBB_FEATURE_UDPCAST_FEC -DUSE_SYSLOG -DUSE_ASSEMBLER}
 : ${LDFLAGS=-s}
 
@@ -14,7 +16,7 @@ AC_PROG_GCC_TRADITIONAL
 AC_PROG_INSTALL
 
 dnl Check for Systems
-AC_CANONICAL_TARGET
+AC_CANONICAL_HOST
 
 AC_C_CONST
 AC_C_INLINE
@@ -30,7 +32,13 @@ dnl Checks for header files.
 AC_HEADER_SYS_WAIT
 AC_CHECK_HEADERS(fcntl.h limits.h sys/ioctl.h sys/time.h arpa/inet.h netdb.h \
 sys/select.h sys/sockio.h sys/socket.h sys/param.h memory.h malloc.h signal.h \
-net/if.h netinet/in.h winsock2.h sys/uio.h getopt.h dlfcn.h string.h stdint.h)
+ winsock2.h sys/uio.h getopt.h dlfcn.h string.h stdint.h)
+AC_CHECK_HEADERS(net/if.h netinet/in.h, [], [],
+[AC_INCLUDES_DEFAULT
+#ifdef HAVE_SYS_SOCKET_H
+# include <sys/socket.h>
+#endif
+])
 AC_CHECK_HEADERS(termios.h sys/termios.h, [break])
 
 dnl Check for structures
@@ -52,9 +60,12 @@ AC_SYS_LARGEFILE
 AC_TYPE_INT8_T
 AC_TYPE_INT16_T
 AC_TYPE_INT32_T
+AC_TYPE_INTPTR_T
 AC_TYPE_UINT8_T
 AC_TYPE_UINT16_T
 AC_TYPE_UINT32_T
+AC_TYPE_UINT64_T
+AC_TYPE_UINTPTR_T
 AC_TYPE_SSIZE_T
 AC_TYPE_SIZE_T
 AC_TYPE_OFF_T
@@ -77,7 +88,7 @@ AC_STRUCT_TM
 
 
 dnl Checks for library functions.
-AC_CHECK_FUNCS(atexit on_exit tcsetattr lseek64 snprintf inet_pton inet_aton getopt_long dlsym strtoull)
+AC_CHECK_FUNCS(atexit tcsetattr lseek64 snprintf inet_pton inet_aton getopt_long dlsym strtoull strndup)
 
 [
 host_os0=`echo $host_os | sed 's/-/_/g'`
@@ -102,8 +113,8 @@ if [ "X$GCC" = "Xyes" ] ; then
 	    Wall=""
     fi
     if [ "$host_os3" = solaris ] ; then
-	    CFLAGS="$CFLAGS -D_XOPEN_SOURCE -D_XOPEN_SOURCE_EXTENDED=1 -D__EXTENSIONS__"
- 	    LIBS="$LIBS -lnsl -lsocket"
+	    CFLAGS="$CFLAGS -D_POSIX_C_SOURCE=200112L"
+	    LIBS="$LIBS -lnsl -lsocket"
 	    Wall=""
     fi
     if [ "$host_os3" = ultrix ] ; then

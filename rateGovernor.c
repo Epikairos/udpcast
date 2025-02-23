@@ -1,3 +1,5 @@
+#include "config.h"
+
 #ifndef _GNU_SOURCE
 #define _GNU_SOURCE
 #endif
@@ -23,6 +25,28 @@
 #define DL_RATE_GOVERNOR
 #endif
 
+#ifndef HAVE_STRNDUP
+#define strndup xx_strndup
+char *strndup( const char *s, size_t n )
+{
+    size_t nAvail;
+    char *p;
+
+    if ( !s )
+        return 0;
+
+    nAvail = strlen(s) + 1;
+    if(nAvail > n + 1 ) nAvail = n + 1;
+    p      = malloc( nAvail );
+    if ( !p )
+	    return 0;
+    memcpy( p, s, nAvail );
+    p[nAvail - 1] = '\0';
+
+    return p;
+}
+#endif /* HAVE_STRNDUP */
+
 void *rgInitGovernor(struct net_config *cfg, struct rateGovernor_t *gov)
 {
   if(cfg->nrGovernors == MAX_GOVERNORS) {
@@ -45,7 +69,7 @@ void rgParseRateGovernor(struct net_config *net_config, char *rg)
     void *data;
 
     if(pos) {
-	    dlname = strndup(rg, (size_t) (pos-rg));
+	dlname = strndup(rg, (size_t) (pos-rg));
 	params = pos+1;
     } else {
 	dlname = rg;

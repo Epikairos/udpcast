@@ -1,3 +1,4 @@
+#include "config.h"
 #include <assert.h>
 #include "threads.h"
 #include <errno.h>
@@ -101,8 +102,8 @@ unsigned int pc_getWaiting(produconsum_t pc)
 }
 
 
-static unsigned int _consumeAny(produconsum_t pc, unsigned int minAmount,
-			  struct timespec *ts) {
+static unsigned int local_consumeAny(produconsum_t pc, unsigned int minAmount,
+				     struct timespec *ts) {
     unsigned int amount;
 #if DEBUG
     flprintf("%s: Waiting for %d bytes (%d:%d)\n", 
@@ -164,12 +165,12 @@ unsigned int pc_consumed(produconsum_t pc, unsigned int amount)
 
 unsigned int pc_consumeAny(produconsum_t pc)
 {
-    return _consumeAny(pc, 1, 0);
+    return local_consumeAny(pc, 1, 0);
 }
 
 unsigned int pc_consumeAnyWithTimeout(produconsum_t pc, struct timespec *ts)
 {
-    return _consumeAny(pc, 1, ts);
+    return local_consumeAny(pc, 1, ts);
 }
 
 
@@ -181,7 +182,7 @@ unsigned int pc_consumeAnyContiguous(produconsum_t pc)
 
 unsigned int pc_consumeContiguousMinAmount(produconsum_t pc, unsigned int amount)
 {
-    unsigned int n = _consumeAny(pc, amount, 0);
+    unsigned int n = local_consumeAny(pc, amount, 0);
     unsigned int l = pc->size - (pc->consumed % pc->size);
     if(n > l)
 	n = l;
@@ -191,7 +192,7 @@ unsigned int pc_consumeContiguousMinAmount(produconsum_t pc, unsigned int amount
 
 unsigned int pc_consume(produconsum_t pc, unsigned int amount)
 {
-    return _consumeAny(pc, amount, 0);
+    return local_consumeAny(pc, amount, 0);
 }
 
 unsigned int pc_getConsumerPosition(produconsum_t pc)

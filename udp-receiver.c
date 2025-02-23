@@ -50,6 +50,7 @@
 
 */
 
+#include "config.h"
 #include <sys/types.h>
 #include <string.h>
 #include <stdlib.h>
