@@ -32,6 +32,7 @@
 
 #ifdef BB_FEATURE_UDPCAST_FEC
 #include "fec.h"
+#include "fec_backend.h"
 #endif
 
 #if defined HAVE_DLSYM && defined NO_BB
@@ -82,6 +83,7 @@ static struct option options[] = {
     { "ttl", 1, NULL, 't' },
 #ifdef BB_FEATURE_UDPCAST_FEC
     { "fec", 1, NULL, 'F' },
+    { "fec-backend", 1, NULL, 0x0110 },
     { "license", 0, NULL, 'L' },
 #endif
 
@@ -141,7 +143,7 @@ static struct option options[] = {
 #ifdef NO_BB
 static void usage(char *progname) {
 #ifdef HAVE_GETOPT_LONG
-    fprintf(stderr, "%s [--file file] [--full-duplex] [--pipe pipe] [--portbase portbase] [--blocksize size] [--interface net-interface] [--mcast-data-address data-mcast-address] [--mcast-rdv-address mcast-rdv-address] [--max-bitrate bitrate] [--pointopoint] [--async] [--log file] [--no-progress] [--min-slice-size min] [--max-slice-size max] [--slice-size] [--ttl time-to-live] [--fec <stripes>x<redundancy>/<stripesize>] [--print-seed] [--rexmit-hello-interval interval] [--autostart autostart] [--broadcast] [--min-receivers receivers] [--min-wait sec] [--max-wait sec] [--start-timeout n] [--retries-until-drop n] [--nokbd] [--bw-period n] [--streaming] [--rehello-offset offs]"
+    fprintf(stderr, "%s [--file file] [--full-duplex] [--pipe pipe] [--portbase portbase] [--blocksize size] [--interface net-interface] [--mcast-data-address data-mcast-address] [--mcast-rdv-address mcast-rdv-address] [--max-bitrate bitrate] [--pointopoint] [--async] [--log file] [--no-progress] [--min-slice-size min] [--max-slice-size max] [--slice-size] [--ttl time-to-live] [--fec <stripes>x<redundancy>/<stripesize>] [--fec-backend backend] [--print-seed] [--rexmit-hello-interval interval] [--autostart autostart] [--broadcast] [--min-receivers receivers] [--min-wait sec] [--max-wait sec] [--start-timeout n] [--retries-until-drop n] [--nokbd] [--bw-period n] [--streaming] [--rehello-offset offs]"
 #ifdef DL_RATE_GOVERNOR
 	    " [--rate-governor module:parameters]" 
 #endif
@@ -233,6 +235,14 @@ int main(int argc, char **argv)
     net_config.retriesUntilDrop = 200;
 
     net_config.rehelloOffset = 50;
+#ifdef BB_FEATURE_UDPCAST_FEC
+    net_config.fec_backend = FEC_BACKEND_BUILTIN;
+    net_config.fec_redundancy = 0;
+    net_config.fec_stripesize = 0;
+    net_config.fec_stripes = 0;
+    net_config.fec_jerasure_w = 8;
+    net_config.fec_jerasure_hd = 0;
+#endif
 
     stat_config.log = NULL;
     stat_config.bwPeriod = 0;
@@ -388,6 +398,12 @@ int main(int argc, char **argv)
 				net_config.fec_stripes,
 				net_config.fec_redundancy,
 				net_config.fec_stripesize);
+		    }
+		    break;
+		case 0x0110: /* fec-backend */
+		    if (udpc_fec_backend_from_string(optarg,
+						     &net_config.fec_backend) < 0) {
+			usage(argv[0]);
 		    }
 		    break;
 	    case 'z':
@@ -546,6 +562,20 @@ int main(int argc, char **argv)
     if(!seedSet)
 	srandomTime(printSeed);
 #endif
+#ifdef BB_FEATURE_UDPCAST_FEC
+    if (!udpc_fec_backend_supported(net_config.fec_backend)) {
+	fprintf(stderr, "FEC backend '%s' is not available in this build\n",
+		udpc_fec_backend_name(net_config.fec_backend));
+	exit(1);
+    }
+    if (net_config.fec_backend == FEC_BACKEND_JERASURE &&
+	!(net_config.flags & FLAG_FEC)) {
+	fprintf(stderr, "FEC backend '%s' requires --fec on sender\n",
+		udpc_fec_backend_name(net_config.fec_backend));
+	exit(1);
+    }
+#endif
+
     if(net_config.flags &  FLAG_ASYNC) {
 	if(net_config.rateGovernor == 0) {
 	    fprintf(stderr, 
@@ -557,9 +587,7 @@ int main(int argc, char **argv)
 	    exit(1);
 	}
 #ifdef BB_FEATURE_UDPCAST_FEC
-	if(! (net_config.flags & FLAG_FEC)) 
-#endif
-	  {
+	if(! (net_config.flags & FLAG_FEC)) {
 	    fprintf(stderr, 
 		    "Warning: Async mode but no forward error correction\n");
 	    fprintf(stderr, 
@@ -567,6 +595,7 @@ int main(int argc, char **argv)
 	    fprintf(stderr, 
 		    "Add \"--fec 8x8\" to commandline\n");
 	}
+#endif
     }
 
     if(net_config.min_slice_size < 1)

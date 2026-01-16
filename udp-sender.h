@@ -83,7 +83,9 @@ int startSender(struct disk_config *disk_config,
 /**
  * Forward error correction
  */
+#ifndef FLAG_FEC
 #define FLAG_FEC 0x0010
+#endif
 #endif
 
 /**

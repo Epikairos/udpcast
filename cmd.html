@@ -215,6 +215,13 @@ packets belong to different stripes. This way, we ensure that burst
 losses affect different stripes, rather than using all FEC packets of
 a single stripe. Example: <tt>--fec 8x8/128</tt></p></dd>
 
+<dt>--fec-backend <i>backend</i></dt>
+<dd><p>Selects the forward error correction implementation. Supported
+values: <tt>builtin</tt> (default) and <tt>jerasure</tt>
+(liberasurecode). The jerasure backend requires udpcast to be built
+with liberasurecode support, and both sender and receiver should supply
+<tt>--fec</tt> so the receiver can size the parity set.</p></dd>
+
 <dt>--rate-governor <i>module.so:key1=value1,key2=value2</i></dt>
 <dd><p>Applies a dynamically loadable rate governor. <i>module.so</i> is
 the name of the preloadable module, which is followed by a number of
@@ -551,9 +558,9 @@ transmission</dd>
  <dd>This influences among how many stripes the data is
  divided. Higher interleave improves robustness against burst loss
  (for example, 64 packets in a row...). It doesn't increase robustness
- against randomly spread packet loss. <b>Note</b>: interleave bigger than 8
+ against randomly spread packet loss. <b>Note</b>: interleave bigger than 800
  will force a smaller stripesize, due to the fact that slicesize is limited
- to 1024.</dd>
+ to 102400.</dd>
 
  <dt>stripesize</dt>
  <dd>How many data blocks there are in a stripe. Due to the algorithm

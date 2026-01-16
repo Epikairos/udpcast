@@ -3,9 +3,11 @@
 #include <sys/time.h>
 #include <unistd.h>
 #include <errno.h>
+#include <stdlib.h>
 
 #include "threads.h"
 #include "fec.h"
+#include "fec_backend.h"
 #include "log.h"
 #include "util.h"
 #include "socklib.h"
@@ -754,6 +756,7 @@ static THREAD_RETURN netSenderMain(void	*args0)
 	config->sliceSize = config->default_slice_size;
 #ifdef BB_FEATURE_UDPCAST_FEC
 	if((config->flags & FLAG_FEC) &&
+	   config->fec_backend == FEC_BACKEND_BUILTIN &&
 	   (config->sliceSize > 128 * config->fec_stripes))
 	    config->sliceSize = 128 * config->fec_stripes;
 #endif
@@ -761,6 +764,7 @@ static THREAD_RETURN netSenderMain(void	*args0)
 
 #ifdef BB_FEATURE_UDPCAST_FEC
     if( (sendst->config->flags & FLAG_FEC) &&
+	config->fec_backend == FEC_BACKEND_BUILTIN &&
 	config->max_slice_size > config->fec_stripes * 128)
       config->max_slice_size = config->fec_stripes * 128;
 #endif
@@ -979,12 +983,22 @@ static void fec_encode_all_stripes(sender_state_t sendst,
     unsigned char *fec_data = slice->fec_data;
 
     unsigned char *fec_blocks[redundancy];
-    unsigned char *data_blocks[128];
+    unsigned char **data_blocks = NULL;
+    int max_blocks_per_stripe;
 
     if(leftOver) {
 	unsigned char *lastBlock = ADR(nrBlocks - 1, config->blockSize);
 	memset(lastBlock+leftOver, 0, config->blockSize-leftOver);
     }
+
+    max_blocks_per_stripe = (nrBlocks + stripes - 1) / stripes;
+    if (config->fec_backend == FEC_BACKEND_BUILTIN && max_blocks_per_stripe > 128) {
+	udpc_fatal(1, "Built-in FEC supports at most 128 blocks per stripe\n");
+    }
+
+    data_blocks = malloc(sizeof(*data_blocks) * max_blocks_per_stripe);
+    if (!data_blocks)
+	udpc_fatal(1, "Out of memory error");
 
     for(stripe=0; stripe<stripes; stripe++) {
 	int i,j;
@@ -992,9 +1006,11 @@ static void fec_encode_all_stripes(sender_state_t sendst,
 	    fec_blocks[i] = fec_data+config->blockSize*(stripe+i*stripes);
 	for(i=stripe, j=0; i< nrBlocks; i+=stripes, j++)
 	    data_blocks[j] = ADR(i, config->blockSize);
-	fec_encode(config->blockSize, data_blocks, j, fec_blocks, redundancy);
+	udpc_fec_encode(config, config->blockSize, data_blocks, j,
+			fec_blocks, redundancy);
 
     }
+    free(data_blocks);
 }
 
 
@@ -1047,7 +1063,7 @@ int spawnNetSender(struct fifo *fifo,
 #ifdef BB_FEATURE_UDPCAST_FEC
     if(sendst->config->flags & FLAG_FEC) {
 	/* Free memory queue is initially full */
-	fec_init();
+	udpc_fec_init(config);
 	sendst->fec_data_pc = pc_makeProduconsum(NR_SLICES, "fec data");
 
 	pthread_create(&sendst->fec_thread, NULL, fecMain, sendst);

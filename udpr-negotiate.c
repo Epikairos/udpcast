@@ -1,4 +1,5 @@
 #include <fcntl.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include <errno.h>
 #include <sys/stat.h>
@@ -57,7 +58,14 @@ static void fixConsole(void) {
 	restoreConsole(&global_client_config->console,0);
 }
 
+static int noDisconnectRequested(void) {
+    const char *val = getenv("UDPC_NO_DISCONNECT");
+    return val && val[0] != '\0';
+}
+
 static void sendDisconnectWrapper(void) {
+    if(noDisconnectRequested())
+	return;
     if(global_client_config)
 	sendDisconnect(0, global_client_config);
 }

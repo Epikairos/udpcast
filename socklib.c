@@ -307,6 +307,11 @@ int doReceive(int s, void *message, size_t len,
     r = recvfrom(s, message, len, 0, (struct sockaddr *)from, &slen);
     if (r < 0)
 	return r;
+    {
+	const char *allow_any = getenv("UDPC_ACCEPT_ANY_PORT");
+	if (allow_any && allow_any[0] != '\0')
+	    return r;
+    }
     port = ntohs(from->sin_port);
     if(port != RECEIVER_PORT(portBase) && port != SENDER_PORT(portBase)) {
 	udpc_flprintf("Bad message from port %s.%d\n",

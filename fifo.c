@@ -1,9 +1,11 @@
 #include "libbb_udpcast.h"
+#include "udpcast.h"
 #include "fifo.h"
 
 void udpc_initFifo(struct fifo *fifo, int blockSize)
 {
-    fifo->dataBufSize = blockSize * 4096;
+    /* Keep enough space for receiver slices even at MAX_SLICE_SIZE. */
+    fifo->dataBufSize = blockSize * MAX_SLICE_SIZE * 4;
     fifo->dataBuffer = xmalloc(fifo->dataBufSize+4096);
     fifo->dataBuffer += 4096 - (((unsigned long)fifo->dataBuffer) % 4096);
 
