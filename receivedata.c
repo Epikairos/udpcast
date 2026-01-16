@@ -15,6 +15,7 @@
 #include "util.h"
 #include "statistics.h"
 #include "fec.h"
+#include "fec_backend.h"
 
 #define DEBUG 0
 
@@ -554,7 +555,7 @@ static void fec_decode_one_stripe(struct clientState *clst,
     unsigned char *fec_blocks[nr_fec_blocks];
     unsigned int fec_block_nos[nr_fec_blocks];
     unsigned int erased_blocks[nr_fec_blocks];
-    unsigned char *data_blocks[128];
+    unsigned char **data_blocks = NULL;
 
     unsigned int erasedIdx = stripe;
     unsigned int i;
@@ -583,10 +584,15 @@ static void fec_decode_one_stripe(struct clientState *clst,
 	memset(lastBlock+leftOver, 0, config->blockSize-leftOver);
     }
 
-    for(i=stripe, j=0; i< nrBlocks; i+=stripes, j++)
-	data_blocks[j] = ADR(i, config->blockSize);
-    fec_decode(config->blockSize,  data_blocks, j, 
-	       fec_blocks,  fec_block_nos, erased_blocks, nr_fec_blocks);
+    j = 0;
+    data_blocks = malloc(sizeof(*data_blocks) * nrBlocks);
+    if (!data_blocks)
+	udpc_fatal(1, "Out of memory error");
+    for(i=stripe; i< nrBlocks; i+=stripes)
+	data_blocks[j++] = ADR(i, config->blockSize);
+    udpc_fec_decode(config, config->blockSize, data_blocks, j,
+		    fec_blocks,  fec_block_nos, erased_blocks, nr_fec_blocks);
+    free(data_blocks);
 }
 
 
@@ -1206,7 +1212,7 @@ int spawnNetReceiver(struct fifo *fifo,
     clst->receivedSliceNo = -1;
 
 #ifdef BB_FEATURE_UDPCAST_FEC
-    fec_init(); /* fec new involves memory
+    udpc_fec_init(net_config); /* fec new involves memory
 		 * allocation. Better do it here */
     clst->use_fec = 0;
     clst->fec_data_pc = pc_makeProduconsum(NR_SLICES, "fec data");

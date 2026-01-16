@@ -15,8 +15,14 @@ CPPFLAGS   = -I. @extraincludedir@ -I@srcdir@ @CPPFLAGS@
 HOST_ID    = @HOST_ID@
 DEFS       = @DEFS@ $(HOST_ID)
 
+RPATHS      =
 LDFLAGS     = @LDFLAGS@
 LIBS        = @LIBS@
+CPPFLAGS += -I./libudpcasterasurecode/include \
+	    -I./libudpcasterasurecode/include/erasurecode \
+	    -I./libudpcasterasurecode/jerasure/include \
+	    -DHAVE_LIBERASURECODE -DUDPC_STATIC_JERASURE
+LIBS += -lgf_complete
 SHLIB       = @SHLIB@
 MACHDEPLIBS = @MACHDEPLIBS@
 LN_S        = @LN_S@
@@ -40,7 +46,7 @@ EXESUFFIX=@EXESUFFIX@
 CFLAGS += -DNO_BB
 
 all: udp-receiver$(EXESUFFIX) udp-sender$(EXESUFFIX) \
-	manpages
+	manpages tests/udpcast-impair$(EXESUFFIX)
 #all: fec-test
 
 disk: udpcast.img.gz
@@ -49,7 +55,9 @@ disk: udpcast.img.gz
 
 clean:
 	rm -f *.o udp-sender$(EXESUFFIX) udp-receiver$(EXESUFFIX) \
-	udp-sender.1 udp-receiver.1 *~
+	udp-sender.1 udp-receiver.1 *~ \
+	tests/udpcast-impair$(EXESUFFIX) tests/udpcast-impair.o \
+	$(LIBUDPC_OBJ) $(JERASURE_OBJ)
 
 distclean: clean
 	rm -f Makefile config.status config.log config.h
@@ -62,18 +70,39 @@ install: udp-sender udp-receiver rateGovernor.h
 	install -d $(DESTDIR)$(prefix)/include/udpcast
 	install -m 644 rateGovernor.h $(DESTDIR)$(prefix)/include/udpcast
 
+LIBUDPC_SRC = \
+	./libudpcasterasurecode/src/erasurecode.c \
+	./libudpcasterasurecode/src/erasurecode_helpers.c \
+	./libudpcasterasurecode/src/erasurecode_preprocessing.c \
+	./libudpcasterasurecode/src/erasurecode_postprocessing.c \
+	./libudpcasterasurecode/src/utils/chksum/crc32.c \
+	./libudpcasterasurecode/src/backends/jerasure/jerasure_rs_vand.c \
+	./libudpcasterasurecode/src/backends/jerasure/jerasure_rs_cauchy.c
+
+JERASURE_SRC = \
+	./libudpcasterasurecode/jerasure/src/galois.c \
+	./libudpcasterasurecode/jerasure/src/jerasure.c \
+	./libudpcasterasurecode/jerasure/src/reed_sol.c \
+	./libudpcasterasurecode/jerasure/src/cauchy.c \
+	./libudpcasterasurecode/jerasure/src/liberation.c
+
+LIBUDPC_OBJ = $(LIBUDPC_SRC:.c=.o)
+JERASURE_OBJ = $(JERASURE_SRC:.c=.o)
+
 udp-sender$(EXESUFFIX): udp-sender.o socklib.o udpcast.o \
 	strparse.o rateGovernor.o rate-limit.o auto-rate.o \
 	sender-diskio.o senddata.o udps-negotiate.o \
 	fifo.o produconsum.o participants.o log.o statistics.o \
-	fec.o udpc_version.o console.o process.o rateGovernor.o
+	fec.o fec_backend.o udpc_version.o console.o process.o rateGovernor.o \
+	$(LIBUDPC_OBJ) $(JERASURE_OBJ)
 	$(CC) $(LDFLAGS) $^ $(LIBS) -o $@
 
 
 udp-receiver$(EXESUFFIX): udp-receiver.o socklib.o udpcast.o \
 	strparse.o \
 	receiver-diskio.o receivedata.o udpr-negotiate.o produconsum.o \
-	fifo.o log.o statistics.o fec.o udpc_version.o console.o process.o
+	fifo.o log.o statistics.o fec.o fec_backend.o udpc_version.o console.o process.o \
+	$(LIBUDPC_OBJ) $(JERASURE_OBJ)
 	$(CC) $(LDFLAGS) $^ $(LIBS) -o $@
 
 
@@ -86,13 +115,20 @@ manpages: html2man.pl cmd.html.man
 fec-test: fec-test.o
 	$(CC) $(LDFLAGS) $^ -o $@
 
+tests/udpcast-impair$(EXESUFFIX): tests/udpcast-impair.o
+	$(CC) $(LDFLAGS) $^ $(LIBS) -o $@
+
+tests/udpcast-impair.o: tests/udpcast-impair.c
+	$(CC) -c $(CPPFLAGS) $(CFLAGS) -o $@ $<
+
 fec.o: fec.c
 	$(CC) -c $(CPPFLAGS) $(CFLAGS) -fno-inline $<
 
 
 bbcopy: $(BBTARGET) \
-	$(BBTARGET)/fec.c $(BBTARGET)/participants.h $(BBTARGET)/socklib.c \
-	$(BBTARGET)/udp-receiver.c $(BBTARGET)/fec.h \
+	$(BBTARGET)/fec.c $(BBTARGET)/fec_backend.c \
+	$(BBTARGET)/participants.h $(BBTARGET)/socklib.c \
+	$(BBTARGET)/udp-receiver.c $(BBTARGET)/fec.h $(BBTARGET)/fec_backend.h \
 	$(BBTARGET)/produconsum.c $(BBTARGET)/socklib.h \
 	$(BBTARGET)/udp-receiver.h $(BBTARGET)/fec-test.c \
 	$(BBTARGET)/produconsum.h $(BBTARGET)/statistics.c \

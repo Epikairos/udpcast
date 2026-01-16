@@ -31,6 +31,12 @@
 
 #define DATABUFSIZE (RDATABUFSIZE + 4096 - RDATABUFSIZE % 4096)
 
+#ifdef BB_FEATURE_UDPCAST_FEC
+#ifndef FLAG_FEC
+#define FLAG_FEC 0x0010
+#endif
+#endif
+
 int udpc_writeSize(void);
 int udpc_largeReadSize(void);
 int udpc_smallReadSize(void);
@@ -105,9 +111,12 @@ struct net_config {
 
     /* FEC config */
 #ifdef BB_FEATURE_UDPCAST_FEC
+    int fec_backend;
     unsigned int fec_redundancy; /* how much fec blocks are added per group */
     unsigned int fec_stripesize; /* size of FEC group */
     uint16_t fec_stripes; /* number of FEC stripes per slice */
+    int fec_jerasure_w;
+    int fec_jerasure_hd;
 #endif
 
     int rehelloOffset; /* how far before end will rehello packet will
@@ -135,7 +144,7 @@ void rgShutdownAll(struct net_config *cfg);
  */
 int udpc_shouldPrintUncompressedPos(int deflt, int fd, int pipe);
 
-#define MAX_SLICE_SIZE 1024
+#define MAX_SLICE_SIZE 102400
 
 #define DEFLT_STAT_PERIOD 500000
 

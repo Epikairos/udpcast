@@ -72,6 +72,7 @@
 
 #ifdef BB_FEATURE_UDPCAST_FEC
 #include "fec.h"
+#include "fec_backend.h"
 #endif
 
 #include "strparse.h"
@@ -116,6 +117,8 @@ static struct option options[] = {
     { "receive-timeout", 1, NULL, 0x801 },
 
 #ifdef BB_FEATURE_UDPCAST_FEC
+    { "fec", 1, NULL, 'F' },
+    { "fec-backend", 1, NULL, 0x0110 },
     { "license", 0, NULL, 'L' },
 #endif
 
@@ -162,10 +165,10 @@ static void intHandler(int nr) {
 __attribute((noreturn))
 static void usage(char *progname) {
 #ifdef HAVE_GETOPT_LONG
-    fprintf(stderr, "%s [--file file] [--pipe pipe] [--portbase portbase] [--interface net-interface] [--log file] [--no-progress] [--ttl time-to-live] [--mcast-rdv-address mcast-rdv-address] [--rcvbuf buf] [--nokbd] [--exit-wait milliseconds] [--nosync] [--sync] [--start-timeout sto] [--receive-timeout rct] [--license] [-x uncomprStatPrint] [-z statPeriod] [--print-uncompressed-position flag] [--stat-period millis] [--ignore-lost-data]\n", 
+    fprintf(stderr, "%s [--file file] [--pipe pipe] [--portbase portbase] [--interface net-interface] [--log file] [--no-progress] [--ttl time-to-live] [--mcast-rdv-address mcast-rdv-address] [--rcvbuf buf] [--nokbd] [--exit-wait milliseconds] [--nosync] [--sync] [--start-timeout sto] [--receive-timeout rct] [--fec <stripes>x<redundancy>/<stripesize>] [--fec-backend backend] [--license] [-x uncomprStatPrint] [-z statPeriod] [--print-uncompressed-position flag] [--stat-period millis] [--ignore-lost-data]\n", 
 	    progname);
 #else /* HAVE_GETOPT_LONG */
-    fprintf(stderr, "%s [--f file] [--p pipe] [-P portbase] [-i net-interface] [-l logfile] [-t time-to-live] [-M mcast-rdv-address] [-b rcvbuf] [-k] [-w exit-wait-milliseconds] [-n] [-y] [-s start-timeout] [-L] [-x uncomprStatPrint] [-z statPeriod] [-Z]\n", 
+    fprintf(stderr, "%s [--f file] [--p pipe] [-P portbase] [-i net-interface] [-l logfile] [-t time-to-live] [-M mcast-rdv-address] [-b rcvbuf] [-k] [-w exit-wait-milliseconds] [-n] [-y] [-s start-timeout] [-F <stripes>x<redundancy>/<stripesize>] [-L] [-x uncomprStatPrint] [-z statPeriod] [-Z]\n", 
 	    progname);
 #endif /* HAVE_GETOPT_LONG */
     exit(1);
@@ -208,6 +211,14 @@ int main(int argc, char **argv)
     net_config.exitWait = 500;
     net_config.startTimeout = 0;
     net_config.receiveTimeout = 0;
+#ifdef BB_FEATURE_UDPCAST_FEC
+    net_config.fec_backend = FEC_BACKEND_BUILTIN;
+    net_config.fec_redundancy = 0;
+    net_config.fec_stripesize = 0;
+    net_config.fec_stripes = 0;
+    net_config.fec_jerasure_w = 8;
+    net_config.fec_jerasure_hd = 0;
+#endif
 
     stat_config.statPeriod = DEFLT_STAT_PERIOD;
     stat_config.printUncompressedPos = -1;
@@ -232,7 +243,7 @@ int main(int argc, char **argv)
 	disk_config.pipeName = strdup("/bin/gzip -dc");
 	disk_config.fileName = "/dev/hda";
     }
-    while( (c=getopt_l(argc, argv, "b:f:p:P:i:l:M:s:t:w:x:z:dkLnyZ")) != EOF ) {
+    while( (c=getopt_l(argc, argv, "b:f:p:P:i:l:M:s:t:w:x:z:dkF:LnyZ")) != EOF ) {
 	switch(c) {
 	    case 'f':
 		disk_config.fileName=optarg;
@@ -260,9 +271,50 @@ int main(int argc, char **argv)
 		break;
 
 #ifdef BB_FEATURE_UDPCAST_FEC
+	    case 'F': /* fec */
+		net_config.flags |= FLAG_FEC;
+		{
+		    char *eptr;
+		    ptr = strchr(optarg, 'x');
+		    if(ptr) {
+			net_config.fec_stripes =
+			    strtoul(optarg, &eptr, 10);
+			if(ptr != eptr) {
+			    flprintf("%s != %s\n", ptr, eptr);
+			    usage(argv[0]);
+			}
+			ptr++;
+		    } else {
+			net_config.fec_stripes = 8;
+			ptr = optarg;
+		    }
+		    net_config.fec_redundancy = strtoul(ptr, &eptr, 10);
+		    if(*eptr == '/') {
+			ptr = eptr+1;
+			net_config.fec_stripesize =
+			    strtoul(ptr, &eptr, 10);
+		    } else {
+			net_config.fec_stripesize = 128;
+		    }
+		    if(*eptr) {
+			flprintf("string not at end %s\n", eptr);
+			usage(argv[0]);
+		    }
+		    fprintf(stderr, "stripes=%d redund=%d stripesize=%d\n",
+			    net_config.fec_stripes,
+			    net_config.fec_redundancy,
+			    net_config.fec_stripesize);
+		}
+		break;
+	    case 0x0110: /* fec-backend */
+		if (udpc_fec_backend_from_string(optarg,
+						 &net_config.fec_backend) < 0) {
+		    usage(argv[0]);
+		}
+		break;
 	    case 'L':
-		    fec_license();
-		    break;
+		fec_license();
+		break;
 #endif
 
 #ifdef LOSSTEST
@@ -330,6 +382,20 @@ int main(int argc, char **argv)
 #endif
 	}
     }
+
+#ifdef BB_FEATURE_UDPCAST_FEC
+    if (!udpc_fec_backend_supported(net_config.fec_backend)) {
+	fprintf(stderr, "FEC backend '%s' is not available in this build\n",
+		udpc_fec_backend_name(net_config.fec_backend));
+	exit(1);
+    }
+    if (net_config.fec_backend == FEC_BACKEND_JERASURE &&
+	!(net_config.flags & FLAG_FEC)) {
+	fprintf(stderr, "FEC backend '%s' requires --fec on receiver\n",
+		udpc_fec_backend_name(net_config.fec_backend));
+	exit(1);
+    }
+#endif
 
     fprintf(stderr, "Udp-receiver %s\n", version);
 
