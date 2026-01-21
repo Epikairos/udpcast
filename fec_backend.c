@@ -11,8 +11,8 @@
 #include "udpcast.h"
 
 #ifdef HAVE_LIBERASURECODE
-#include <erasurecode/erasurecode.h>
-#include <erasurecode/erasurecode_backend.h>
+#include <liberasurecode/erasurecode.h>
+#include <liberasurecode/erasurecode_backend.h>
 #endif
 
 static int current_backend = FEC_BACKEND_BUILTIN;
